@@ -1,0 +1,47 @@
+[
+  {
+    "testName": "Empty File (0 bytes)",
+    "inputDescription": "0-byte empty buffer",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "errorMessage": "PDF buffer is empty or missing.",
+    "passed": true,
+    "durationMs": 0
+  },
+  {
+    "testName": "Unsupported File Format",
+    "inputDescription": "Non-PDF binary buffer",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "errorMessage": "Invalid file signature. File is not a valid PDF document.",
+    "passed": true,
+    "durationMs": 0
+  },
+  {
+    "testName": "Oversized File (> 50 MB)",
+    "inputDescription": "51 MB synthetic payload",
+    "expectedStatus": 413,
+    "actualStatus": 413,
+    "errorMessage": "PDF file size (51.00 MB) exceeds maximum allowed limit of 50 MB.",
+    "passed": true,
+    "durationMs": 31
+  },
+  {
+    "testName": "Corrupted PDF Syntax",
+    "inputDescription": "Truncated PDF with missing page tree",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "errorMessage": "Cannot parse PDF document: _this.catalog.Pages(...).traverse is not a function",
+    "passed": true,
+    "durationMs": 2
+  },
+  {
+    "testName": "Password-Protected PDF",
+    "inputDescription": "Encrypted PDF catalog",
+    "expectedStatus": 400,
+    "actualStatus": 400,
+    "errorMessage": "Invalid file signature. File is not a valid PDF document.",
+    "passed": true,
+    "durationMs": 3
+  }
+]

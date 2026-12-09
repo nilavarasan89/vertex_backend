@@ -1,0 +1,50 @@
+[
+  {
+    "file": "text_only.pdf",
+    "documentType": "text_only",
+    "origSizeKB": "3.9",
+    "compSizeKB": "3.9",
+    "reductionPct": "0%",
+    "isReduced": false,
+    "imagesOptimized": "0 / 0",
+    "reopenable": true,
+    "textPreserved": true,
+    "status": "PASS"
+  },
+  {
+    "file": "scanned_300dpi.pdf",
+    "documentType": "scanned",
+    "origSizeKB": "131.8",
+    "compSizeKB": "49.9",
+    "reductionPct": "62.19%",
+    "isReduced": true,
+    "imagesOptimized": "2 / 2",
+    "reopenable": true,
+    "textPreserved": true,
+    "status": "PASS"
+  },
+  {
+    "file": "photo_heavy.pdf",
+    "documentType": "scanned",
+    "origSizeKB": "999.6",
+    "compSizeKB": "94.4",
+    "reductionPct": "90.55%",
+    "isReduced": true,
+    "imagesOptimized": "3 / 3",
+    "reopenable": true,
+    "textPreserved": true,
+    "status": "PASS"
+  },
+  {
+    "file": "mixed.pdf",
+    "documentType": "mixed",
+    "origSizeKB": "237.3",
+    "compSizeKB": "31.9",
+    "reductionPct": "86.57%",
+    "isReduced": true,
+    "imagesOptimized": "1 / 1",
+    "reopenable": true,
+    "textPreserved": true,
+    "status": "PASS"
+  }
+]

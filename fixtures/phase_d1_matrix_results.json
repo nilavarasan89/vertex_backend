@@ -1,0 +1,429 @@
+[
+  {
+    "sourceType": "1. A4 Text Document",
+    "sourceFile": "text_only.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 10398,
+    "outputMetrics": {
+      "reopenedWords": 1479,
+      "paragraphsExtracted": 3,
+      "headingsExtracted": 3,
+      "tablesFound": 0,
+      "mediaEmbedded": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 471,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 1479 words, 3 paras, 3 headings."
+  },
+  {
+    "sourceType": "1. A4 Text Document",
+    "sourceFile": "text_only.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 29296,
+    "outputMetrics": {
+      "sheets": 3,
+      "sheet1Rows": 4,
+      "sheet1Cols": 1,
+      "tablesReconstructed": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 3,
+    "executionTimeMs": 45,
+    "status": "PASS",
+    "notes": "Workbook with 3 sheet(s). Sheet 1: 4 rows x 1 columns."
+  },
+  {
+    "sourceType": "1. A4 Text Document",
+    "sourceFile": "text_only.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 67717,
+    "outputMetrics": {
+      "slidesGenerated": 3,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 74,
+    "status": "PASS",
+    "notes": "Generated 3 slides. Slide aspect ratio 0.707 matched source 0.707."
+  },
+  {
+    "sourceType": "2. US Letter Document",
+    "sourceFile": "letter_doc.pdf",
+    "sourceDimensionsPt": "612.0 x 792.0 pt",
+    "sourceAspectRatio": 0.773,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 10600,
+    "outputMetrics": {
+      "reopenedWords": 93,
+      "paragraphsExtracted": 3,
+      "headingsExtracted": 1,
+      "tablesFound": 1,
+      "mediaEmbedded": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 28,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 93 words, 3 paras, 1 headings."
+  },
+  {
+    "sourceType": "2. US Letter Document",
+    "sourceFile": "letter_doc.pdf",
+    "sourceDimensionsPt": "612.0 x 792.0 pt",
+    "sourceAspectRatio": 0.773,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 17090,
+    "outputMetrics": {
+      "sheets": 1,
+      "sheet1Rows": 5,
+      "sheet1Cols": 5,
+      "tablesReconstructed": 1
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 9,
+    "status": "PASS",
+    "notes": "Workbook with 1 sheet(s). Sheet 1: 5 rows x 5 columns."
+  },
+  {
+    "sourceType": "2. US Letter Document",
+    "sourceFile": "letter_doc.pdf",
+    "sourceDimensionsPt": "612.0 x 792.0 pt",
+    "sourceAspectRatio": 0.773,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 79662,
+    "outputMetrics": {
+      "slidesGenerated": 1,
+      "slideAspectRatio": 0.773,
+      "sourceAspectRatio": 0.773,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 15,
+    "status": "PASS",
+    "notes": "Generated 1 slides. Slide aspect ratio 0.773 matched source 0.773."
+  },
+  {
+    "sourceType": "3. Two-Column Document",
+    "sourceFile": "two_column.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 10176,
+    "outputMetrics": {
+      "reopenedWords": 234,
+      "paragraphsExtracted": 3,
+      "headingsExtracted": 3,
+      "tablesFound": 0,
+      "mediaEmbedded": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 17,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 234 words, 3 paras, 3 headings."
+  },
+  {
+    "sourceType": "3. Two-Column Document",
+    "sourceFile": "two_column.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 17850,
+    "outputMetrics": {
+      "sheets": 1,
+      "sheet1Rows": 8,
+      "sheet1Cols": 1,
+      "tablesReconstructed": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 1,
+    "executionTimeMs": 12,
+    "status": "PASS",
+    "notes": "Workbook with 1 sheet(s). Sheet 1: 8 rows x 1 columns."
+  },
+  {
+    "sourceType": "3. Two-Column Document",
+    "sourceFile": "two_column.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 47562,
+    "outputMetrics": {
+      "slidesGenerated": 1,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 13,
+    "status": "PASS",
+    "notes": "Generated 1 slides. Slide aspect ratio 0.707 matched source 0.707."
+  },
+  {
+    "sourceType": "4. Table-Heavy Document",
+    "sourceFile": "table_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 10293,
+    "outputMetrics": {
+      "reopenedWords": 41,
+      "paragraphsExtracted": 1,
+      "headingsExtracted": 0,
+      "tablesFound": 1,
+      "mediaEmbedded": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 19,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 41 words, 1 paras, 0 headings."
+  },
+  {
+    "sourceType": "4. Table-Heavy Document",
+    "sourceFile": "table_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 17474,
+    "outputMetrics": {
+      "sheets": 1,
+      "sheet1Rows": 7,
+      "sheet1Cols": 5,
+      "tablesReconstructed": 1
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 7,
+    "status": "PASS",
+    "notes": "Workbook with 1 sheet(s). Sheet 1: 7 rows x 5 columns."
+  },
+  {
+    "sourceType": "4. Table-Heavy Document",
+    "sourceFile": "table_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 89823,
+    "outputMetrics": {
+      "slidesGenerated": 1,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 10,
+    "status": "PASS",
+    "notes": "Generated 1 slides. Slide aspect ratio 0.707 matched source 0.707."
+  },
+  {
+    "sourceType": "5. Image-Heavy Document",
+    "sourceFile": "photo_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 217673,
+    "outputMetrics": {
+      "reopenedWords": 21,
+      "paragraphsExtracted": 3,
+      "headingsExtracted": 0,
+      "tablesFound": 0,
+      "mediaEmbedded": 1
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 1,
+    "executionTimeMs": 137,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 21 words, 3 paras, 0 headings."
+  },
+  {
+    "sourceType": "5. Image-Heavy Document",
+    "sourceFile": "photo_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 16130,
+    "outputMetrics": {
+      "sheets": 1,
+      "sheet1Rows": 3,
+      "sheet1Cols": 1,
+      "tablesReconstructed": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 4,
+    "executionTimeMs": 9,
+    "status": "PASS",
+    "notes": "Workbook with 1 sheet(s). Sheet 1: 3 rows x 1 columns."
+  },
+  {
+    "sourceType": "5. Image-Heavy Document",
+    "sourceFile": "photo_heavy.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 1078734,
+    "outputMetrics": {
+      "slidesGenerated": 3,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 52,
+    "status": "PASS",
+    "notes": "Generated 3 slides. Slide aspect ratio 0.707 matched source 0.707."
+  },
+  {
+    "sourceType": "6. Scanned Document",
+    "sourceFile": "scanned_300dpi.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 9759,
+    "outputMetrics": {
+      "reopenedWords": 14,
+      "paragraphsExtracted": 2,
+      "headingsExtracted": 0,
+      "tablesFound": 0,
+      "mediaEmbedded": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 3,
+    "executionTimeMs": 27,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 14 words, 2 paras, 0 headings."
+  },
+  {
+    "sourceType": "6. Scanned Document",
+    "sourceFile": "scanned_300dpi.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 16130,
+    "outputMetrics": {
+      "sheets": 1,
+      "sheet1Rows": 3,
+      "sheet1Cols": 1,
+      "tablesReconstructed": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 3,
+    "executionTimeMs": 8,
+    "status": "PASS",
+    "notes": "Workbook with 1 sheet(s). Sheet 1: 3 rows x 1 columns."
+  },
+  {
+    "sourceType": "6. Scanned Document",
+    "sourceFile": "scanned_300dpi.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 184838,
+    "outputMetrics": {
+      "slidesGenerated": 2,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 28,
+    "status": "PASS",
+    "notes": "Generated 2 slides. Slide aspect ratio 0.707 matched source 0.707."
+  },
+  {
+    "sourceType": "7. Mixed-Content Document",
+    "sourceFile": "mixed.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "docx",
+    "mode": "editable-content",
+    "outputSizeBytes": 203026,
+    "outputMetrics": {
+      "reopenedWords": 372,
+      "paragraphsExtracted": 6,
+      "headingsExtracted": 2,
+      "tablesFound": 0,
+      "mediaEmbedded": 1
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 53,
+    "status": "PASS",
+    "notes": "Valid OpenXML DOCX. Extracted 372 words, 6 paras, 2 headings."
+  },
+  {
+    "sourceType": "7. Mixed-Content Document",
+    "sourceFile": "mixed.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "xlsx",
+    "mode": "editable-content",
+    "outputSizeBytes": 19892,
+    "outputMetrics": {
+      "sheets": 2,
+      "sheet1Rows": 6,
+      "sheet1Cols": 1,
+      "tablesReconstructed": 0
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 2,
+    "executionTimeMs": 9,
+    "status": "PASS",
+    "notes": "Workbook with 2 sheet(s). Sheet 1: 6 rows x 1 columns."
+  },
+  {
+    "sourceType": "7. Mixed-Content Document",
+    "sourceFile": "mixed.pdf",
+    "sourceDimensionsPt": "595.3 x 841.9 pt",
+    "sourceAspectRatio": 0.707,
+    "target": "pptx",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 536417,
+    "outputMetrics": {
+      "slidesGenerated": 2,
+      "slideAspectRatio": 0.707,
+      "sourceAspectRatio": 0.707,
+      "orientationMatched": true
+    },
+    "aspectRatioPreserved": true,
+    "warningsCount": 0,
+    "executionTimeMs": 26,
+    "status": "PASS",
+    "notes": "Generated 2 slides. Slide aspect ratio 0.707 matched source 0.707."
+  }
+]

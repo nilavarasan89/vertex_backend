@@ -1,0 +1,38 @@
+[
+  {
+    "fileName": "text_only.pdf",
+    "originalSizeBytes": 4010,
+    "compressedSizeBytes": 4010,
+    "reductionPercentage": 0,
+    "isReduced": false,
+    "reopenable": true,
+    "notes": "FALLBACK TRIGGERED: 0% reduction, returned original bytes"
+  },
+  {
+    "fileName": "scanned_300dpi.pdf",
+    "originalSizeBytes": 135001,
+    "compressedSizeBytes": 135001,
+    "reductionPercentage": 0,
+    "isReduced": false,
+    "reopenable": true,
+    "notes": "FALLBACK TRIGGERED: 0% reduction, returned original bytes"
+  },
+  {
+    "fileName": "photo_heavy.pdf",
+    "originalSizeBytes": 1023582,
+    "compressedSizeBytes": 1023582,
+    "reductionPercentage": 0,
+    "isReduced": false,
+    "reopenable": true,
+    "notes": "FALLBACK TRIGGERED: 0% reduction, returned original bytes"
+  },
+  {
+    "fileName": "mixed.pdf",
+    "originalSizeBytes": 242958,
+    "compressedSizeBytes": 242958,
+    "reductionPercentage": 0,
+    "isReduced": false,
+    "reopenable": true,
+    "notes": "FALLBACK TRIGGERED: 0% reduction, returned original bytes"
+  }
+]

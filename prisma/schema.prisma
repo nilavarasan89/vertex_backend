@@ -1,0 +1,819 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model User {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  passwordHash          String?   @map("password_hash")
+  googleId              String?   @unique @map("google_id")
+  authProvider          String    @default("EMAIL") @map("auth_provider")
+  fullName              String?   @map("full_name")
+  role                  String    @default("USER")
+  isActive              Boolean   @default(true) @map("is_active")
+  storageQuotaBytes     BigInt    @default(104857600) @map("storage_quota_bytes")
+  storageUsedBytes      BigInt    @default(0) @map("storage_used_bytes")
+  storagePlan           String    @default("FREE") @map("storage_plan")
+  subscriptionStatus    String    @default("FREE") @map("subscription_status")
+  subscriptionExpiresAt DateTime? @map("subscription_expires_at")
+  subscriptionStartDate DateTime? @map("subscription_start_date")
+  subscriptionEndDate   DateTime? @map("subscription_end_date")
+  paymentProvider       String?   @map("payment_provider")
+  paymentReference      String?   @map("payment_reference")
+  avatarUrl             String?   @map("avatar_url")
+  preferences           Json?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  // Consent & Statutory Transparency Tracking
+  termsAcceptedAt      DateTime? @map("terms_accepted_at")
+  termsVersion         String?   @map("terms_version")
+  privacyNoticeAckAt   DateTime? @map("privacy_notice_ack_at")
+  privacyPolicyVersion String?   @map("privacy_policy_version")
+  cloudAiConsent       Boolean   @default(false) @map("cloud_ai_consent")
+  cloudAiConsentAt     DateTime? @map("cloud_ai_consent_at")
+  marketingOptIn       Boolean   @default(false) @map("marketing_opt_in")
+  marketingOptInAt     DateTime? @map("marketing_opt_in_at")
+
+  // Admin & Account Lifecycle Metadata (Additive)
+  suspendedAt          DateTime? @map("suspended_at")
+  suspendedReason      String?   @map("suspended_reason")
+  deletionRequestedAt  DateTime? @map("deletion_requested_at")
+  lastLoginAt          DateTime? @map("last_login_at")
+  useCustomPermissions Boolean   @default(false) @map("use_custom_permissions")
+  customPermissions    String[]  @default([]) @map("custom_permissions")
+  createdByAdminId     String?   @map("created_by_admin_id")
+
+  consentLogs              ConsentAuditLog[]
+  documents                Document[]
+  refreshTokens            RefreshToken[]
+  passwordResetOtps        PasswordResetOtp[]
+  passwordResetTokens      PasswordResetToken[]
+  subscriptionTransactions SubscriptionTransaction[]
+  payments                 Payment[]
+  aiConversations          AiConversation[]
+  documentChunks           DocumentChunk[]
+  aiJobs                   AiJob[]
+  teams                    TeamMember[]
+  ownedTeams               Team[]                    @relation("TeamOwner")
+  teamInvitations          TeamInvitation[]          @relation("InvitedUser")
+  sentInvitations          TeamInvitation[]          @relation("InviterUser")
+  signatures               Signature[]
+  signatureRequests        SignatureRequest[]
+  workflows                Workflow[]
+  workflowExecutions       WorkflowExecution[]
+  assistantConversations   AssistantConversation[]
+  assistantDailyUsages     AssistantDailyUsage[]
+  usageEvents              UsageEvent[]
+  adminAuditLogs           AdminAuditLog[]           @relation("AdminAuditActor")
+  adminLoginHistories      AdminLoginHistory[]
+  documentOperationLogs    DocumentOperationLog[]
+  supportTickets           SupportTicket[]           @relation("SupportTicketUser")
+  assignedSupportTickets   SupportTicket[]           @relation("SupportTicketAssignee")
+  supportTicketMessages    SupportTicketMessage[]
+  announcements            Announcement[]
+  adminSseTickets          AdminSseTicket[]
+  userPresence             UserPresence?
+
+  @@map("users")
+}
+
+model Document {
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  fileName       String   @map("file_name")
+  originalName   String   @map("original_name")
+  mimeType       String   @map("mime_type")
+  fileSizeBytes  BigInt   @map("file_size_bytes")
+  storagePath    String   @map("storage_path")
+  storageKey     String   @unique @default(uuid()) @map("storage_key")
+  fileExtension  String?  @map("file_extension")
+  checksumSha256 String?  @map("checksum_sha256")
+  description    String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  aiConversations AiConversation[]
+  documentChunks  DocumentChunk[]
+  aiJobs          AiJob[]
+
+  @@index([userId])
+  @@index([storageKey])
+  @@map("documents")
+}
+
+model RefreshToken {
+  id           String   @id @default(uuid())
+  tokenHash    String   @unique @map("token_hash")
+  userId       String   @map("user_id")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt    DateTime @map("expires_at")
+  revoked      Boolean  @default(false)
+  deviceInfo   String?  @map("device_info")
+  ipAddress    String?  @map("ip_address")
+  lastActiveAt DateTime @default(now()) @map("last_active_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetOtp {
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  normalizedEmail String    @map("normalized_email")
+  codeHash        String    @map("code_hash")
+  attempts        Int       @default(0)
+  expiresAt       DateTime  @map("expires_at")
+  consumedAt      DateTime? @map("consumed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([normalizedEmail, consumedAt, createdAt])
+  @@index([expiresAt])
+  @@map("password_reset_otps")
+}
+
+model UserPresence {
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     String   @default("ONLINE")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([lastSeenAt])
+  @@map("user_presences")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @map("token_hash")
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  used      Boolean   @default(false)
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model SubscriptionTransaction {
+  id               String    @id @default(uuid())
+  userId           String?   @map("user_id")
+  user             User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  planId           String    @map("plan_id")
+  planName         String    @map("plan_name")
+  billingCycle     String    @map("billing_cycle")
+  amount           Int       @map("amount")
+  currency         String    @default("INR") @map("currency")
+  status           String    @default("PENDING") @map("status")
+  orderId          String    @unique @map("order_id")
+  paymentId        String?   @map("payment_id")
+  paymentSignature String?   @map("payment_signature")
+  paymentProvider  String    @default("RAZORPAY") @map("payment_provider")
+  notes            String?   @map("notes")
+  isAnonymized     Boolean   @default(false) @map("is_anonymized")
+  anonymizedAt     DateTime? @map("anonymized_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([orderId])
+  @@index([paymentId])
+  @@index([isAnonymized])
+  @@map("subscription_transactions")
+}
+
+model Payment {
+  id             String    @id @default(uuid())
+  userId         String?   @map("user_id")
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderId        String    @unique @map("order_id")
+  paymentId      String?   @unique @map("payment_id")
+  signature      String?   @map("signature")
+  amount         Int       @map("amount") // Amount in paise
+  currency       String    @default("INR") @map("currency")
+  status         String    @default("PENDING") @map("status") // PENDING, CAPTURED, FAILED, REFUNDED
+  planId         String?   @map("plan_id")
+  planName       String?   @map("plan_name")
+  billingCycle   String?   @map("billing_cycle")
+  paymentMethod  String?   @map("payment_method")
+  receipt        String?   @map("receipt")
+  errorMessage   String?   @map("error_message")
+  notes          Json?     @map("notes")
+  isAnonymized   Boolean   @default(false) @map("is_anonymized")
+  anonymizedAt   DateTime? @map("anonymized_at")
+  disputePending Boolean   @default(false) @map("dispute_pending")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([orderId])
+  @@index([paymentId])
+  @@index([status])
+  @@index([isAnonymized])
+  @@map("payments")
+}
+
+// ==============================================================================
+// VERTEX AI DOCUMENT ASSISTANT MODELS (PHASE 2 FOUNDATION)
+// ==============================================================================
+
+model AiConversation {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  documentId String?  @map("document_id")
+  title      String   @default("New Conversation")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document?   @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  messages AiMessage[]
+
+  @@index([userId])
+  @@index([documentId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String   @id @default(uuid())
+  conversationId String   @map("conversation_id")
+  sender         String // "USER" | "ASSISTANT" | "SYSTEM"
+  content        String   @db.Text
+  citations      Json? // Array of { page: number, snippet: string, confidence?: number }
+  tokensUsed     Int?     @map("tokens_used")
+  modelName      String?  @map("model_name")
+  status         String   @default("COMPLETED") // "PENDING" | "COMPLETED" | "FAILED"
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("ai_messages")
+}
+
+model DocumentChunk {
+  id             String   @id @default(uuid())
+  documentId     String   @map("document_id")
+  userId         String   @map("user_id")
+  chunkIndex     Int      @map("chunk_index")
+  pageNumber     Int      @map("page_number")
+  heading        String?
+  content        String   @db.Text
+  tokenCount     Int      @default(0) @map("token_count")
+  isOcr          Boolean  @default(false) @map("is_ocr")
+  embeddingJson  String?  @map("embedding_json") @db.Text // Development fallback for pgvector
+  embeddingModel String?  @map("embedding_model")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([userId])
+  @@index([pageNumber])
+  @@map("document_chunks")
+}
+
+model AiJob {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  documentId   String?   @map("document_id")
+  jobType      String    @map("job_type") // "INGESTION" | "OCR" | "TRANSLATION" | "CONVERSION" | "SUMMARIZATION"
+  status       String    @default("QUEUED") @map("status") // "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED"
+  progress     Int       @default(0)
+  resultUrl    String?   @map("result_url")
+  errorMessage String?   @map("error_message")
+  metadata     Json?
+  attempts     Int       @default(0)
+  maxAttempts  Int       @default(3) @map("max_attempts")
+  lockedBy     String?   @map("locked_by")
+  lockedAt     DateTime? @map("locked_at")
+  lockedUntil  DateTime? @map("locked_until")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@index([documentId])
+  @@index([lockedUntil])
+  @@map("ai_jobs")
+}
+
+// ==============================================================================
+// PHASE 7: ACCOUNT, TEAM, SIGNATURES, AND WORKFLOWS
+// ==============================================================================
+
+model Team {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String   @map("owner_id")
+  owner       User     @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  avatarUrl   String?  @map("avatar_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members     TeamMember[]
+  invitations TeamInvitation[]
+  workflows   Workflow[]
+
+  @@index([ownerId])
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String   @id @default(uuid())
+  teamId    String   @map("team_id")
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("MEMBER") @map("role") // "OWNER" | "ADMIN" | "EDITOR" | "VIEWER" | "MEMBER"
+  joinedAt  DateTime @default(now()) @map("joined_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([teamId, userId])
+  @@index([teamId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+model TeamInvitation {
+  id        String   @id @default(uuid())
+  teamId    String   @map("team_id")
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  email     String
+  role      String   @default("MEMBER")
+  inviterId String   @map("inviter_id")
+  inviter   User     @relation("InviterUser", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitedId String?  @map("invited_id")
+  invited   User?    @relation("InvitedUser", fields: [invitedId], references: [id], onDelete: SetNull)
+  tokenHash String   @unique @map("token_hash")
+  status    String   @default("PENDING") // "PENDING" | "ACCEPTED" | "REJECTED" | "EXPIRED"
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([teamId])
+  @@index([email])
+  @@index([tokenHash])
+  @@index([status])
+  @@map("team_invitations")
+}
+
+model Signature {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String   @default("My Signature")
+  signatureType String   @default("DRAWN") @map("signature_type") // "DRAWN" | "IMAGE" | "TYPED"
+  storagePath   String?  @map("storage_path")
+  storageKey    String?  @map("storage_key")
+  imageData     String?  @map("image_data") @db.Text // Base64 data URL for fast previews
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("signatures")
+}
+
+model Workflow {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teamId      String?  @map("team_id")
+  team        Team?    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  name        String
+  description String?
+  status      String   @default("ACTIVE") // "DRAFT" | "ACTIVE" | "PAUSED"
+  steps       Json // Array of step definitions: { id, type, config, order }
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  executions WorkflowExecution[]
+
+  @@index([userId])
+  @@index([teamId])
+  @@map("workflows")
+}
+
+model WorkflowExecution {
+  id               String    @id @default(uuid())
+  workflowId       String    @map("workflow_id")
+  workflow         Workflow  @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  triggeredById    String    @map("triggered_by_id")
+  triggeredBy      User      @relation(fields: [triggeredById], references: [id], onDelete: Cascade)
+  documentId       String?   @map("document_id")
+  status           String    @default("PENDING") // "PENDING" | "RUNNING" | "COMPLETED" | "FAILED"
+  currentStepIndex Int       @default(0) @map("current_step_index")
+  logs             Json? // Array of { timestamp, stepIndex, stepType, status, message }
+  errorMessage     String?   @map("error_message")
+  startedAt        DateTime  @default(now()) @map("started_at")
+  completedAt      DateTime? @map("completed_at")
+
+  @@index([workflowId])
+  @@index([triggeredById])
+  @@index([status])
+  @@map("workflow_executions")
+}
+
+// ==============================================================================
+// SMART FEATURE RECOMMENDATION ASSISTANT MODELS
+// ==============================================================================
+
+model AssistantConversation {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  title     String   @default("Feature Recommendation")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AssistantMessage[]
+  feedback AssistantFeedback[]
+
+  @@index([userId])
+  @@map("assistant_conversations")
+}
+
+model AssistantMessage {
+  id                   String   @id @default(uuid())
+  conversationId       String   @map("conversation_id")
+  sender               String // "USER" | "ASSISTANT"
+  content              String   @db.Text
+  detectedIntent       String?  @map("detected_intent")
+  confidence           Float?
+  recommendedFeatureId String?  @map("recommended_feature_id")
+  navigationRoute      String?  @map("navigation_route")
+  needsClarification   Boolean  @default(false) @map("needs_clarification")
+  metadata             Json? // stores alternativeFeatures, requiredInputs, workflowSteps, clarificationQuestions
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  conversation AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@map("assistant_messages")
+}
+
+model AssistantFeedback {
+  id             String   @id @default(uuid())
+  conversationId String   @map("conversation_id")
+  userId         String   @map("user_id")
+  messageId      String?  @map("message_id")
+  rating         Int      @default(5)
+  helpful        Boolean  @default(true)
+  comments       String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([userId])
+  @@map("assistant_feedback")
+}
+
+// ==============================================================================
+// ASSISTANT AGENT USAGE & SUBSCRIPTION PLAN MODELS (PHASE 2)
+// ==============================================================================
+
+model AssistantDailyUsage {
+  id                   String   @id @default(uuid())
+  userId               String   @map("user_id")
+  date                 String   @map("date") // Format: "YYYY-MM-DD" (UTC)
+  messagesCount        Int      @default(0) @map("messages_count")
+  voiceSeconds         Int      @default(0) @map("voice_seconds")
+  recommendationsCount Int      @default(0) @map("recommendations_count")
+  summariesCount       Int      @default(0) @map("summaries_count")
+  workflowsCount       Int      @default(0) @map("workflows_count")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+  @@map("assistant_daily_usages")
+}
+
+model UsageEvent {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  eventType String   @map("event_type") // CHAT_MESSAGE | VOICE_INPUT | FEATURE_RECOMMENDATION | DOCUMENT_SUMMARY | WORKFLOW
+  units     Int      @default(1)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("usage_events")
+}
+
+model SubscriptionPlan {
+  id                   String   @id // "FREE" | "PRO_MONTHLY" | "PRO_YEARLY"
+  name                 String
+  price                Int
+  pricePaise           Int      @map("price_paise")
+  currency             String   @default("INR")
+  billingCycle         String   @map("billing_cycle")
+  durationDays         Int      @map("duration_days")
+  storageQuotaBytes    BigInt   @map("storage_quota_bytes")
+  dailyMessageLimit    Int      @map("daily_message_limit")
+  dailyVoiceMinutes    Int      @map("daily_voice_minutes")
+  dailyRecommendations Int      @map("daily_recommendations")
+  dailySummaries       Int      @map("daily_summaries")
+  dailyWorkflows       Int      @map("daily_workflows")
+  chatHistoryDays      Int      @default(7) @map("chat_history_days")
+  features             Json
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("subscription_plans")
+}
+
+// ==============================================================================
+// DIGITAL SIGNATURE REQUESTS & AUDIT TRAIL MODELS (TOOL 71)
+// ==============================================================================
+
+model SignatureRequest {
+  id                  String    @id @default(uuid())
+  senderId            String    @map("sender_id")
+  sender              User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  documentId          String?   @map("document_id")
+  title               String
+  message             String?   @db.Text
+  originalFileName    String    @map("original_file_name")
+  originalStoragePath String    @map("original_storage_path")
+  signedStoragePath   String?   @map("signed_storage_path")
+  signingOrder        String    @default("PARALLEL") @map("signing_order") // "PARALLEL" | "SEQUENTIAL"
+  status              String    @default("DRAFT") // "DRAFT" | "SENT" | "VIEWED" | "PARTIALLY_SIGNED" | "COMPLETED" | "DECLINED" | "EXPIRED" | "CANCELLED"
+  expiresAt           DateTime? @map("expires_at")
+  completedAt         DateTime? @map("completed_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  recipients SignatureRecipient[]
+  fields     SignatureField[]
+  auditLogs  SignatureAuditLog[]
+
+  @@index([senderId])
+  @@index([status])
+  @@map("signature_requests")
+}
+
+model SignatureRecipient {
+  id            String           @id @default(uuid())
+  requestId     String           @map("request_id")
+  request       SignatureRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  name          String
+  email         String
+  orderIndex    Int              @default(0) @map("order_index")
+  tokenHash     String           @unique @map("token_hash")
+  status        String           @default("PENDING") // "PENDING" | "SENT" | "VIEWED" | "SIGNED" | "DECLINED"
+  viewedAt      DateTime?        @map("viewed_at")
+  signedAt      DateTime?        @map("signed_at")
+  declineReason String?          @map("decline_reason")
+  signatureData String?          @map("signature_data") @db.Text
+  ipAddress     String?          @map("ip_address")
+  userAgent     String?          @map("user_agent")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  fields SignatureField[]
+
+  @@index([requestId])
+  @@index([email])
+  @@index([tokenHash])
+  @@map("signature_recipients")
+}
+
+model SignatureField {
+  id               String             @id @default(uuid())
+  requestId        String             @map("request_id")
+  request          SignatureRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  recipientId      String             @map("recipient_id")
+  recipient        SignatureRecipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  fieldType        String             @map("field_type") // "SIGNATURE" | "INITIALS" | "DATE" | "NAME" | "TEXT"
+  pageIndex        Int                @map("page_index")
+  normalizedX      Float              @map("normalized_x")
+  normalizedY      Float              @map("normalized_y")
+  normalizedWidth  Float              @map("normalized_width")
+  normalizedHeight Float              @map("normalized_height")
+  isRequired       Boolean            @default(true) @map("is_required")
+  value            String?            @db.Text
+  signedAt         DateTime?          @map("signed_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+
+  @@index([requestId])
+  @@index([recipientId])
+  @@map("signature_fields")
+}
+
+model SignatureAuditLog {
+  id         String           @id @default(uuid())
+  requestId  String           @map("request_id")
+  request    SignatureRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  action     String // "CREATED" | "SENT" | "VIEWED" | "FIELD_SIGNED" | "COMPLETED" | "DECLINED" | "REMINDER_SENT" | "CANCELLED"
+  actorEmail String           @map("actor_email")
+  actorName  String?          @map("actor_name")
+  details    String?          @db.Text
+  ipAddress  String?          @map("ip_address")
+  timestamp  DateTime         @default(now())
+
+  @@index([requestId])
+  @@index([action])
+  @@map("signature_audit_logs")
+}
+
+enum ConsentType {
+  TERMS_OF_SERVICE
+  PRIVACY_NOTICE_ACKNOWLEDGEMENT
+  CLOUD_AI_PROCESSING
+  MARKETING_COMMUNICATIONS
+}
+
+enum ConsentStatus {
+  GRANTED
+  WITHDRAWN
+}
+
+model ConsentAuditLog {
+  id            String        @id @default(uuid())
+  userId        String?       @map("user_id")
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userHash      String?       @map("user_hash")
+  consentType   ConsentType   @map("consent_type")
+  status        ConsentStatus @map("status")
+  policyVersion String        @map("policy_version")
+  purpose       String        @map("purpose")
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  @@index([userId, consentType])
+  @@index([userHash])
+  @@map("consent_audit_logs")
+}
+
+// ==============================================================================
+// ADMIN CONTROL CENTER MODELS (ADDITIVE)
+// ==============================================================================
+
+model AdminAuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?  @map("actor_id")
+  actor      User?    @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorEmail String   @map("actor_email")
+  actorRole  String   @map("actor_role")
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  result     String   @default("SUCCESS") // "SUCCESS" | "FAILURE" | "DENIED"
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId])
+  @@index([action])
+  @@index([targetType])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+
+model AdminLoginHistory {
+  id            String   @id @default(uuid())
+  userId        String?  @map("user_id")
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email         String
+  role          String?
+  success       Boolean
+  failureReason String?  @map("failure_reason")
+  ipAddress     String?  @map("ip_address")
+  userAgent     String?  @map("user_agent")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([email])
+  @@index([success])
+  @@index([createdAt])
+  @@map("admin_login_history")
+}
+
+model DocumentOperationLog {
+  id            String   @id @default(uuid())
+  userId        String?  @map("user_id")
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  operationType String   @map("operation_type")
+  status        String   // "SUCCESS" | "FAILED"
+  durationMs    Int?     @map("duration_ms")
+  errorCode     String?  @map("error_code")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([operationType])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId])
+  @@map("document_operation_logs")
+}
+
+model SupportTicket {
+  id              String    @id @default(uuid())
+  userId          String?   @map("user_id")
+  user            User?     @relation("SupportTicketUser", fields: [userId], references: [id], onDelete: SetNull)
+  userEmail       String    @map("user_email")
+  subject         String
+  category        String    @default("GENERAL") // "BILLING" | "TECHNICAL" | "ACCOUNT" | "DOCUMENT_TOOL" | "AI_ASSISTANT" | "GENERAL"
+  priority        String    @default("MEDIUM") // "LOW" | "MEDIUM" | "HIGH" | "URGENT"
+  status          String    @default("OPEN") // "OPEN" | "IN_PROGRESS" | "WAITING_USER" | "RESOLVED" | "CLOSED"
+  assignedAdminId String?   @map("assigned_admin_id")
+  assignedAdmin   User?     @relation("SupportTicketAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  resolvedAt      DateTime? @map("resolved_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  messages SupportTicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([priority])
+  @@index([assignedAdminId])
+  @@index([createdAt])
+  @@map("support_tickets")
+}
+
+model SupportTicketMessage {
+  id             String        @id @default(uuid())
+  ticketId       String        @map("ticket_id")
+  ticket         SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId       String?       @map("sender_id")
+  sender         User?         @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  senderRole     String        @map("sender_role") // "USER" | "ADMIN"
+  message        String        @db.Text
+  isInternalNote Boolean       @default(false) @map("is_internal_note")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  @@index([ticketId])
+  @@index([createdAt])
+  @@map("support_ticket_messages")
+}
+
+model Announcement {
+  id            String    @id @default(uuid())
+  title         String
+  message       String    @db.Text
+  category      String    @default("GENERAL") // "GENERAL" | "MAINTENANCE" | "FEATURE" | "SECURITY"
+  severity      String    @default("INFO") // "INFO" | "WARNING" | "CRITICAL"
+  status        String    @default("DRAFT") // "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED"
+  scheduledAt   DateTime? @map("scheduled_at")
+  publishedAt   DateTime? @map("published_at")
+  expiresAt     DateTime? @map("expires_at")
+  createdById   String?   @map("created_by_id")
+  createdBy     User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  deliveryCount Int       @default(0) @map("delivery_count")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([publishedAt])
+  @@index([scheduledAt])
+  @@map("announcements")
+}
+
+model AdminSseTicket {
+  id                   String   @id @default(uuid())
+  ticketHash           String   @unique @map("ticket_hash")
+  userId               String   @map("user_id")
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email                String
+  role                 String
+  effectivePermissions String[] @default([]) @map("effective_permissions")
+  expiresAt            DateTime @map("expires_at")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("admin_sse_tickets")
+}

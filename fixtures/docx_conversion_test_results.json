@@ -1,0 +1,74 @@
+[
+  {
+    "testName": "1. Text-Only PDF -> Flowable Editable DOCX",
+    "sourceFile": "text_only.pdf",
+    "mode": "editable-content",
+    "docxSizeBytes": 10396,
+    "extractedWordCount": 1479,
+    "tablesDetected": 0,
+    "imagesEmbedded": 0,
+    "warningsCount": 0,
+    "status": "PASS",
+    "notes": "Valid OpenXML package. Clean paragraph flow and semantic headings."
+  },
+  {
+    "testName": "2. Two-Column PDF -> Sequential Reading Order",
+    "sourceFile": "two_column.pdf",
+    "mode": "editable-content",
+    "docxSizeBytes": 10178,
+    "extractedWordCount": 234,
+    "tablesDetected": 0,
+    "imagesEmbedded": 0,
+    "warningsCount": 0,
+    "status": "PASS",
+    "notes": "XY-Cut reading order preserved in DOCX stream: Col 1 strictly precedes Col 2."
+  },
+  {
+    "testName": "3. Table-Heavy PDF -> Reconstructed OpenXML Tables",
+    "sourceFile": "table_heavy.pdf",
+    "mode": "layout-preserving",
+    "docxSizeBytes": 10289,
+    "extractedWordCount": 41,
+    "tablesDetected": 1,
+    "imagesEmbedded": 0,
+    "warningsCount": 0,
+    "status": "PASS",
+    "notes": "Reconstructed 2D table grid with 7 rows and 35 cells."
+  },
+  {
+    "testName": "4. Photo-Heavy PDF -> Embedded Media in DOCX",
+    "sourceFile": "photo_heavy.pdf",
+    "mode": "editable-content",
+    "docxSizeBytes": 217665,
+    "extractedWordCount": 0,
+    "tablesDetected": 0,
+    "imagesEmbedded": 1,
+    "warningsCount": 1,
+    "status": "PASS",
+    "notes": "Embedded 1 raster media files into DOCX package."
+  },
+  {
+    "testName": "5. Scanned 300 DPI PDF -> OCR Fallback Handling",
+    "sourceFile": "scanned_300dpi.pdf",
+    "mode": "editable-content",
+    "docxSizeBytes": 9753,
+    "extractedWordCount": 0,
+    "tablesDetected": 0,
+    "imagesEmbedded": 0,
+    "warningsCount": 3,
+    "status": "PASS",
+    "notes": "Scanned pages accurately flagged; OCR fallback telemetry recorded in warnings."
+  },
+  {
+    "testName": "6. Mixed-Content PDF -> Layout-Preserving Sections",
+    "sourceFile": "mixed.pdf",
+    "mode": "layout-preserving",
+    "docxSizeBytes": 203011,
+    "extractedWordCount": 372,
+    "tablesDetected": 0,
+    "imagesEmbedded": 2,
+    "warningsCount": 0,
+    "status": "PASS",
+    "notes": "Page sections, layout geometry, headings, paragraphs and tables verified."
+  }
+]

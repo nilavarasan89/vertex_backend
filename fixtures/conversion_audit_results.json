@@ -1,0 +1,156 @@
+[
+  {
+    "target": "DOCX",
+    "sourceFile": "text_only.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 10392,
+    "extractedMetrics": {
+      "words": 1479,
+      "paragraphs": 3,
+      "headings": 3
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Flowable OpenXML DOCX. Verified text extraction and paragraph fidelity."
+  },
+  {
+    "target": "DOCX",
+    "sourceFile": "two_column.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 10172,
+    "extractedMetrics": {
+      "col1Order": true,
+      "zeroInterleaving": true
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "XY-Cut reading order preserved in DOCX stream: Col 1 strictly precedes Col 2."
+  },
+  {
+    "target": "DOCX",
+    "sourceFile": "table_heavy.pdf",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 10285,
+    "extractedMetrics": {
+      "tables": 1,
+      "rows": 7,
+      "cells": 35
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Reconstructed Word table: 7 rows, 35 cells."
+  },
+  {
+    "target": "DOCX",
+    "sourceFile": "photo_heavy.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 217660,
+    "extractedMetrics": {
+      "imagesEmbedded": 1
+    },
+    "warningsLogged": 1,
+    "status": "PASS",
+    "notes": "Embedded 1 raster image(s) into Word media package."
+  },
+  {
+    "target": "DOCX",
+    "sourceFile": "scanned_300dpi.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 45512,
+    "extractedMetrics": {
+      "scannedHandled": true
+    },
+    "warningsLogged": 1,
+    "status": "PASS",
+    "notes": "Scanned pages flagged; OCR fallback logged in telemetry."
+  },
+  {
+    "target": "DOCX",
+    "sourceFile": "mixed.pdf",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 203009,
+    "extractedMetrics": {
+      "pages": 2,
+      "paragraphs": 6,
+      "images": 2
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Multi-page layout-preserving document with styled sections and embedded media."
+  },
+  {
+    "target": "XLSX",
+    "sourceFile": "table_heavy.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 6772,
+    "extractedMetrics": {
+      "sheetCount": 1,
+      "rowsExtracted": 7,
+      "colsExtracted": 5
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Reconstructed Excel worksheet 'Page_1' with 7 rows x 5 columns."
+  },
+  {
+    "target": "XLSX",
+    "sourceFile": "text_only.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 8183,
+    "extractedMetrics": {
+      "sheetCount": 3
+    },
+    "warningsLogged": 3,
+    "status": "PASS",
+    "notes": "Transcribed prose pages into structured sequential worksheet lines."
+  },
+  {
+    "target": "XLSX",
+    "sourceFile": "scanned_300dpi.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 6551,
+    "extractedMetrics": {
+      "noTablesNotice": true
+    },
+    "warningsLogged": 3,
+    "status": "PASS",
+    "notes": "Emitted informative workbook with explicit notice that no tables were found."
+  },
+  {
+    "target": "PPTX",
+    "sourceFile": "mixed.pdf",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 536419,
+    "extractedMetrics": {
+      "slidesGenerated": 2
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Generated 16:9 presentation slides with titles, bullet frames, and media."
+  },
+  {
+    "target": "PPTX",
+    "sourceFile": "table_heavy.pdf",
+    "mode": "layout-preserving",
+    "outputSizeBytes": 89825,
+    "extractedMetrics": {
+      "slides": 1,
+      "tablesOnSlide": 1
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Slide contains reconstructed table shape with styled row cells."
+  },
+  {
+    "target": "PPTX",
+    "sourceFile": "text_only.pdf",
+    "mode": "editable-content",
+    "outputSizeBytes": 67722,
+    "extractedMetrics": {
+      "slides": 3
+    },
+    "warningsLogged": 0,
+    "status": "PASS",
+    "notes": "Clean bullet points and headers formatted per slide."
+  }
+]

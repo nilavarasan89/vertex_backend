@@ -1,0 +1,115 @@
+[
+  {
+    "testName": "1. Text-Only PDF Extraction & Schema Validation",
+    "fileName": "text_only.pdf",
+    "pageCount": 3,
+    "blockCount": 6,
+    "metrics": {
+      "schemaValid": true,
+      "orientation": "portrait",
+      "hasHeadings": true,
+      "hasParagraphs": true
+    },
+    "status": "PASS",
+    "notes": "Strict schema validated. Headings and paragraphs structured."
+  },
+  {
+    "testName": "2. Two-Column XY-Cut Reading Order",
+    "fileName": "two_column.pdf",
+    "pageCount": 1,
+    "blockCount": 6,
+    "metrics": {
+      "col1Start": 130,
+      "col1End": 807,
+      "col2Start": 884,
+      "noInterleaving": true
+    },
+    "status": "PASS",
+    "notes": "XY-Cut verified: Column 1 lines strictly precede Column 2 lines."
+  },
+  {
+    "testName": "3. Table Extraction & Cell Matrix",
+    "fileName": "table_heavy.pdf",
+    "pageCount": 1,
+    "blockCount": 2,
+    "metrics": {
+      "tablesDetected": 1,
+      "rowCount": 7,
+      "colCount": 5,
+      "hasHeaderRow": true
+    },
+    "status": "PASS",
+    "notes": "Detected table with 7 rows and 5 columns."
+  },
+  {
+    "testName": "4. Scanned 300 DPI Classification",
+    "fileName": "scanned_300dpi.pdf",
+    "pageCount": 2,
+    "blockCount": 1,
+    "metrics": {
+      "isScanned": true,
+      "imageBlocksCount": 1,
+      "pixelWidth": 2479,
+      "pixelHeight": 3508
+    },
+    "status": "PASS",
+    "notes": "Correctly classified as scanned document with extracted raster image blocks."
+  },
+  {
+    "testName": "5. Photo-Heavy Image Extraction",
+    "fileName": "photo_heavy.pdf",
+    "pageCount": 3,
+    "blockCount": 1,
+    "metrics": {
+      "imagesOnPage1": 1,
+      "pixelWidth": 2000,
+      "pixelHeight": 1500
+    },
+    "status": "PASS",
+    "notes": "High-resolution photos extracted with exact bounding boxes."
+  },
+  {
+    "testName": "6. Landscape Orientation & Dimensions",
+    "fileName": "landscape.pdf",
+    "pageCount": 1,
+    "blockCount": 1,
+    "metrics": {
+      "widthPt": 841.89,
+      "heightPt": 595.28,
+      "orientation": "landscape"
+    },
+    "status": "PASS",
+    "notes": "Correctly parsed landscape dimensions: 841.89 x 595.28 pt."
+  },
+  {
+    "testName": "7. Multi-Font & Typography Extraction",
+    "fileName": "multi_font.pdf",
+    "pageCount": 1,
+    "blockCount": 3,
+    "metrics": {
+      "detectedFonts": [
+        "g_d6_f1",
+        "g_d6_f2",
+        "g_d6_f3",
+        "g_d6_f4"
+      ],
+      "distinctFontCount": 4
+    },
+    "status": "PASS",
+    "notes": "Identified 4 distinct typography font styles."
+  },
+  {
+    "testName": "8. Compression Regression & Content Preservation",
+    "fileName": "mixed.pdf",
+    "pageCount": 2,
+    "blockCount": 5,
+    "metrics": {
+      "reductionPct": "86.56%",
+      "pageCountMatch": true,
+      "contentPreserved": true,
+      "sizeReduced": true
+    },
+    "status": "PASS",
+    "notes": "Compression achieved 86.56% reduction with 100% content preservation."
+  }
+]
