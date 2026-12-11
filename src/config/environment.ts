@@ -26,8 +26,8 @@ const envSchema = z.object({
       process.env.STORAGE_DRIVER === "local" || process.env.STORAGE_DRIVER === "s3"
         ? (process.env.STORAGE_DRIVER as "local" | "s3")
         : process.env.AWS_S3_BUCKET && process.env.AWS_ACCESS_KEY_ID
-        ? "s3"
-        : "local"
+          ? "s3"
+          : "local"
     ),
   MAX_FILE_SIZE_BYTES: z.coerce.number().default(26214400),
   CORS_ORIGIN: z.string().default("*"),
@@ -86,6 +86,10 @@ const envSchema = z.object({
     .default(false),
   // Google OAuth 2.0 / OpenID Connect
   GOOGLE_WEB_CLIENT_ID: z.string().optional().default(""),
+  // Supabase Authentication
+  SUPABASE_URL: z.string().url().optional().or(z.literal("")).default(""),
+  SUPABASE_PUBLISHABLE_KEY: z.string().optional().default(""),
+  SUPABASE_SECRET_KEY: z.string().optional().default(""),
 }).superRefine((data, ctx) => {
   if (data.NODE_ENV === "production") {
     const otpSecret = (data.OTP_HMAC_SECRET || "").trim();
