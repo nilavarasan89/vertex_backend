@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { authenticateToken } from "../middlewares/auth.middleware";
-import { requireAdmin, requirePermission, requireSuperAdmin } from "../middlewares/role.middleware";
+import { requireAdmin, requirePermission, requireRole, requireSuperAdmin } from "../middlewares/role.middleware";
 import { validateBody } from "../middlewares/validate.middleware";
 import { AdminActor, AdminService } from "../services/admin.service";
 import { AdminOpsService } from "../services/admin-ops.service";
@@ -230,7 +230,7 @@ const createAdminSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email(),
   password: z.string().min(8).max(128),
-  role: z.enum(["OPERATIONS_ADMIN", "FINANCE_ADMIN", "SUPPORT_ADMIN"]),
+  role: z.enum(["ADMIN", "OPERATIONS_ADMIN", "FINANCE_ADMIN", "SUPPORT_ADMIN"]),
   permissions: z.array(z.string().min(2).max(64)).optional(),
 });
 
@@ -458,6 +458,19 @@ adminRouter.get(
   }
 );
 
+adminRouter.get(
+  "/administrators",
+  requirePermission("ROLES_VIEW"),
+  async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await AdminService.listAdmins();
+      res.json({ data });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 adminRouter.post(
   "/admins",
   requireSuperAdmin,
@@ -663,6 +676,35 @@ adminRouter.get(
       const days = req.query.days ? Number.parseInt(String(req.query.days), 10) : 30;
       const data = await AdminOpsService.getDocumentAnalytics(days);
       res.json({ data });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+adminRouter.get(
+  "/analytics",
+  requireRole("ADMIN", "SUPER_ADMIN"),
+  requirePermission("DASHBOARD_VIEW"),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const days = req.query.days ? Number.parseInt(String(req.query.days), 10) : 30;
+      const [overview, documents] = await Promise.all([
+        AdminService.getDashboardOverview({ days }),
+        AdminOpsService.getDocumentAnalytics(days),
+      ]);
+      res.json({
+        data: {
+          generatedAt: new Date().toISOString(),
+          rangeDays: days,
+          kpis: overview.kpis,
+          timeSeries: overview.charts.timeSeries,
+          operationsByTool: documents.operationsByTool,
+          aiJobsByType: documents.aiJobsByType,
+          dailyTrend: documents.dailyTrend,
+          recentAdminActivity: overview.recentActivity,
+        },
+      });
     } catch (err) {
       next(err);
     }

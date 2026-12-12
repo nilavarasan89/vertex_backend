@@ -2,6 +2,7 @@ import { prisma } from "../lib/prisma";
 import { AppError } from "../errors/app-error";
 import {
   ADMIN_ROLE_DEFINITIONS,
+  ALL_ADMIN_DB_ROLES,
   ASSIGNABLE_ROLES,
   CREATABLE_ADMIN_ROLES,
   getPermissionsForRole,
@@ -57,6 +58,7 @@ export class AdminService {
       totalUsers,
       activeUsers,
       suspendedUsers,
+      totalAdmins,
       newRegistrations,
       freeUsers,
       premiumUsers,
@@ -68,6 +70,7 @@ export class AdminService {
       storageAgg,
       docOpsSuccess,
       docOpsFailed,
+      docOpsByType,
       aiJobsCompleted,
       aiJobsFailed,
       aiMessagesCount,
@@ -82,6 +85,7 @@ export class AdminService {
       prisma.user.count(),
       prisma.user.count({ where: { isActive: true } }),
       prisma.user.count({ where: { isActive: false } }),
+      prisma.user.count({ where: { role: { in: [...ALL_ADMIN_DB_ROLES] } } }),
       prisma.user.count({ where: { createdAt: dateFilter } }),
       prisma.user.count({
         where: {
@@ -107,6 +111,11 @@ export class AdminService {
       prisma.document.aggregate({ _sum: { fileSizeBytes: true } }),
       prisma.documentOperationLog.count({ where: { status: "SUCCESS", createdAt: dateFilter } }),
       prisma.documentOperationLog.count({ where: { status: "FAILED", createdAt: dateFilter } }),
+      prisma.documentOperationLog.groupBy({
+        by: ["operationType"],
+        where: { status: "SUCCESS", createdAt: dateFilter },
+        _count: { _all: true },
+      }),
       prisma.aiJob.count({ where: { status: "COMPLETED", createdAt: dateFilter } }),
       prisma.aiJob.count({ where: { status: "FAILED", createdAt: dateFilter } }),
       prisma.aiMessage.count({ where: { createdAt: dateFilter } }),
@@ -228,6 +237,17 @@ export class AdminService {
     const verifiedRevenuePaise = capturedPaymentsAgg._sum.amount || 0;
     const totalStorageBytes = Number(storageAgg._sum.fileSizeBytes || 0);
 
+    const opTypeCounts = new Map<string, number>();
+    for (const row of docOpsByType) {
+      opTypeCounts.set(row.operationType, row._count._all);
+    }
+    const pdfConversions =
+      (opTypeCounts.get("WORD_TO_PDF") || 0) +
+      (opTypeCounts.get("PDF_TO_WORD") || 0) +
+      (opTypeCounts.get("HWP_TO_PDF") || 0);
+    const pdfCompressions = opTypeCounts.get("PDF_COMPRESS") || 0;
+    const pdfMerges = opTypeCounts.get("PDF_MERGE") || 0;
+
     return {
       generatedAt: new Date().toISOString(),
       range: { start: start.toISOString(), end: end.toISOString() },
@@ -235,6 +255,7 @@ export class AdminService {
         totalUsers,
         activeUsers,
         suspendedUsers,
+        totalAdmins,
         newRegistrations,
         freeSubscriptions: freeUsers,
         premiumSubscriptions: premiumUsers,
@@ -247,6 +268,9 @@ export class AdminService {
         totalStorageBytes,
         completedDocumentOps: docOpsSuccess + aiJobsCompleted,
         failedDocumentOps: docOpsFailed + aiJobsFailed,
+        pdfConversions,
+        pdfCompressions,
+        pdfMerges,
         aiRequests: aiMessagesCount + usageEventsCount,
       },
       system: {
@@ -305,7 +329,18 @@ export class AdminService {
       ];
     }
     if (params.role && params.role !== "ALL") {
-      where.role = params.role.toUpperCase();
+      const roleUpper = params.role.trim().toUpperCase();
+      if (roleUpper === "ADMIN") {
+        where.role = {
+          in: ["ADMIN", "OPERATIONS_ADMIN", "TEAM_ADMIN", "FINANCE_ADMIN", "SUPPORT_ADMIN"],
+        };
+      } else if (roleUpper === "SUPER_ADMIN") {
+        where.role = { in: ["SUPER_ADMIN", "MAIN_ADMIN"] };
+      } else if (roleUpper === "ALL_ADMINS") {
+        where.role = { in: [...ALL_ADMIN_DB_ROLES] };
+      } else {
+        where.role = roleUpper;
+      }
     }
     if (params.status === "ACTIVE") {
       where.isActive = true;
@@ -822,17 +857,8 @@ export class AdminService {
   }
 
   public static async listAdmins() {
-    const adminRoles = [
-      "SUPER_ADMIN",
-      "MAIN_ADMIN",
-      "OPERATIONS_ADMIN",
-      "TEAM_ADMIN",
-      "ADMIN",
-      "FINANCE_ADMIN",
-      "SUPPORT_ADMIN",
-    ];
     const rows = await prisma.user.findMany({
-      where: { role: { in: adminRoles } },
+      where: { role: { in: [...ALL_ADMIN_DB_ROLES] } },
       orderBy: [{ role: "asc" }, { createdAt: "desc" }],
       select: {
         id: true,

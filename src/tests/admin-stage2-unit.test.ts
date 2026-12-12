@@ -1,11 +1,13 @@
 import {
   ALL_ADMIN_PERMISSIONS,
+  ASSIGNABLE_ROLES,
   ROLE_PERMISSION_MATRIX,
+  normalizeAdminRole,
   resolveEffectivePermissions,
   validateRestrictedPermissions,
 } from "../config/admin-rbac";
 import { SseTicketRecord, SseTicketService, SseTicketStore } from "../services/sse-ticket.service";
-import { requireAdmin, requirePermission, requireSuperAdmin } from "../middlewares/role.middleware";
+import { requireAdmin, requirePermission, requireRole, requireSuperAdmin } from "../middlewares/role.middleware";
 import { AdminDomainEvent, adminEventsBus } from "../services/admin-events.service";
 
 class MockSharedSseTicketStore implements SseTicketStore {
@@ -273,6 +275,49 @@ async function runUnitTests() {
 
     adminEventsBus.off("domain-event", listener);
     adminEventsBus.setExternalAdapter(null);
+  });
+
+  await check("9. requireRole enforces USER vs ADMIN vs SUPER_ADMIN and ASSIGNABLE_ROLES supports ADMIN", () => {
+    assert(ASSIGNABLE_ROLES.includes("ADMIN"), "ASSIGNABLE_ROLES must allow ADMIN");
+    assert(normalizeAdminRole("ADMIN") === "OPERATIONS_ADMIN", "ADMIN normalizes to OPERATIONS_ADMIN");
+    assert(
+      resolveEffectivePermissions("ADMIN", false, []).length ===
+        ROLE_PERMISSION_MATRIX.OPERATIONS_ADMIN.length,
+      "ADMIN resolves standard admin permissions"
+    );
+
+    const userReq: any = {
+      user: { id: "u1", email: "user@test.com", role: "USER", effectivePermissions: [] },
+      originalUrl: "/api/admin/analytics",
+      method: "GET",
+      get: () => "test-agent",
+    };
+    const rUser = mockRes();
+    let userNext = false;
+    requireRole("ADMIN", "SUPER_ADMIN")(userReq, rUser.res, () => {
+      userNext = true;
+    });
+    assert(!userNext && rUser.state.statusCode === 403, "USER must get 403 on requireRole(ADMIN, SUPER_ADMIN)");
+
+    const adminReq: any = {
+      user: { id: "a1", email: "admin@test.com", role: "ADMIN", effectivePermissions: [] },
+      originalUrl: "/api/admin/users/123/role",
+      method: "PATCH",
+      get: () => "test-agent",
+    };
+    const rAdminOnSuper = mockRes();
+    let adminSuperNext = false;
+    requireRole("SUPER_ADMIN")(adminReq, rAdminOnSuper.res, () => {
+      adminSuperNext = true;
+    });
+    assert(!adminSuperNext && rAdminOnSuper.state.statusCode === 403, "ADMIN must get 403 on SUPER_ADMIN route");
+
+    const rAdminAllowed = mockRes();
+    let adminAllowedNext = false;
+    requireRole("ADMIN", "SUPER_ADMIN")(adminReq, rAdminAllowed.res, () => {
+      adminAllowedNext = true;
+    });
+    assert(adminAllowedNext, "ADMIN must pass requireRole(ADMIN, SUPER_ADMIN)");
   });
 
   console.log(`\nAll ${passed} Stage 2 unit tests passed!\n`);

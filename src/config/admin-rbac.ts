@@ -162,8 +162,19 @@ export function hasPermission(role: string | null | undefined, permission: Admin
   return perms.includes(permission);
 }
 
+export const ALL_ADMIN_DB_ROLES = [
+  "SUPER_ADMIN",
+  "MAIN_ADMIN",
+  "OPERATIONS_ADMIN",
+  "TEAM_ADMIN",
+  "ADMIN",
+  "FINANCE_ADMIN",
+  "SUPPORT_ADMIN",
+] as const;
+
 export const ASSIGNABLE_ROLES = [
   "USER",
+  "ADMIN",
   "SUPER_ADMIN",
   "OPERATIONS_ADMIN",
   "FINANCE_ADMIN",
@@ -171,6 +182,7 @@ export const ASSIGNABLE_ROLES = [
 ] as const;
 
 export const CREATABLE_ADMIN_ROLES = [
+  "ADMIN",
   "OPERATIONS_ADMIN",
   "FINANCE_ADMIN",
   "SUPPORT_ADMIN",
